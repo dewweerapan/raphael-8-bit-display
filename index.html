@@ -361,6 +361,49 @@ Respond in the same language the user writes in — Thai if they write Thai, Eng
       const log = document.getElementById('log');
       log.scrollTop = log.scrollHeight;
     }
+
+    // ── GEMINI API ────────────────────────────────────────
+    async function callGemini(userText) {
+      if (!STATE.apiKey) {
+        setFaceState('WARNING');
+        renderMessage('system', 'API KEY NOT SET. PASTE YOUR GEMINI KEY ABOVE, MASTER RIMURU.');
+        STATE.isBusy = false;
+        return null;
+      }
+
+      STATE.history.push({ role: 'user', parts: [{ text: userText }] });
+
+      const res = await fetch(CONFIG.apiUrl(STATE.apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: STATE.history,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        STATE.history.pop();
+        throw new Error(data.error?.message || `API ERROR ${res.status}`);
+      }
+
+      const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!responseText) throw new Error('EMPTY RESPONSE FROM GREAT SAGE');
+
+      STATE.history.push({ role: 'model', parts: [{ text: responseText }] });
+      return responseText;
+    }
+
+    function detectMood(text) {
+      const t = text.toLowerCase();
+      if (/cannot|unable|error|fail|not possible|ไม่สามารถ|ผิดพลาด/.test(t)) return 'CONFUSED';
+      if (/amazing|excellent|wonderful|perfect|ยอดเยี่ยม|เยี่ยม/.test(t))     return 'HAPPY';
+      if (/!/.test(text) && text.length < 120)                                  return 'SURPRISED';
+      if (/therefore|analysis|calculation|result|conclusion|วิเคราะห์|ผล/.test(t)) return 'ANALYZING';
+      return 'SUCCESS';
+    }
   </script>
 
 </body>
