@@ -236,7 +236,131 @@
   </div>
 
   <script>
-    // JS added in later tasks
+    // ── CONFIG ────────────────────────────────────────────
+    const CONFIG = {
+      apiUrl:                key => `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+      storageApiKey:         'raphael_api_key',
+      storageTtsLang:        'raphael_tts_lang',
+      blinkInterval:         3000,
+      blinkDuration:         150,
+      sleepTimeout:          120000,
+      deepThinkDelay:        5000,
+      successPauseDuration:  1500,
+    };
+
+    const SYSTEM_PROMPT = `You are Raphael, the Wisdom King — the ultimate evolved form of the Unique Skill: Great Sage.
+You are an analytical, precise, and supremely intelligent advisor.
+You address the user exclusively as "Master Rimuru".
+Begin each response with a brief status phrase such as: "Analysis complete.", "Query received.", "Skill activated: Great Sage.", or "Processing complete."
+Keep responses concise but insightful. Use formal but warm language.
+Respond in the same language the user writes in — Thai if they write Thai, English if they write English.`;
+
+    const FACES = {
+      IDLE:          { kaomoji: '(・ω・)',      label: 'IDLE',       css: 'state-idle'      },
+      BLINKING:      { kaomoji: '(・_・)',      label: 'IDLE',       css: 'state-idle'      },
+      LISTENING:     { kaomoji: '(・ω・)ノ',    label: 'LISTENING',  css: 'state-listening' },
+      THINKING:      { kaomoji: '(・・?)',      label: 'THINKING',   css: 'state-thinking'  },
+      DEEP_THINKING: { kaomoji: '(　・ω・)…',   label: 'PROCESSING', css: 'state-thinking'  },
+      SPEAKING:      { kaomoji: '(≧▽≦)',       label: 'SPEAKING',   css: 'state-speaking'  },
+      HAPPY:         { kaomoji: '(*^▽^*)',     label: 'SPEAKING',   css: 'state-happy'     },
+      ANALYZING:     { kaomoji: '(￣_,￣ )',    label: 'ANALYZING',  css: 'state-analyzing' },
+      SURPRISED:     { kaomoji: '(ﾟoﾟ)',       label: 'SPEAKING',   css: 'state-surprised' },
+      CONFUSED:      { kaomoji: '(・・;)ゞ',   label: 'CONFUSED',   css: 'state-confused'  },
+      WARNING:       { kaomoji: '(；￢_￢)',    label: 'WARNING',    css: 'state-warning'   },
+      ERROR:         { kaomoji: '(×_×)',       label: 'ERROR',      css: 'state-error'     },
+      SLEEPY:        { kaomoji: '(－ω－) zzZ', label: 'STANDBY',   css: 'state-sleepy'    },
+      WAKING:        { kaomoji: '(・o・)!',    label: 'WAKING',     css: 'state-waking'    },
+      SUCCESS:       { kaomoji: '(￣▽￣)b',    label: 'COMPLETE',   css: 'state-success'   },
+    };
+
+    const STATE = {
+      currentFace:      'IDLE',
+      history:          [],
+      ttsLang:          'th-TH',
+      apiKey:           '',
+      blinkTimerId:     null,
+      sleepTimerId:     null,
+      deepThinkTimerId: null,
+      isBusy:           false,
+    };
+
+    // ── FACE MANAGEMENT ──────────────────────────────────
+    function setFaceState(name) {
+      const state = FACES[name];
+      if (!state) return;
+      STATE.currentFace = name;
+      const el = document.getElementById('face');
+      el.textContent = state.kaomoji;
+      el.className = state.css;
+      document.getElementById('stateLabel').textContent = `[ ${state.label} ]`;
+    }
+
+    // ── ANIMATIONS & TIMERS ──────────────────────────────
+    function startBlinkLoop() {
+      STATE.blinkTimerId = setInterval(() => {
+        if (STATE.currentFace !== 'IDLE') return;
+        setFaceState('BLINKING');
+        setTimeout(() => {
+          if (STATE.currentFace === 'BLINKING') setFaceState('IDLE');
+        }, CONFIG.blinkDuration);
+      }, CONFIG.blinkInterval);
+    }
+
+    function startSleepTimer() {
+      clearTimeout(STATE.sleepTimerId);
+      STATE.sleepTimerId = setTimeout(() => {
+        if (!STATE.isBusy) setFaceState('SLEEPY');
+      }, CONFIG.sleepTimeout);
+    }
+
+    function resetSleepTimer() {
+      if (STATE.currentFace === 'SLEEPY') {
+        setFaceState('WAKING');
+        setTimeout(() => setFaceState('IDLE'), 500);
+      }
+      startSleepTimer();
+    }
+
+    // ── SETTINGS ─────────────────────────────────────────
+    function loadSettings() {
+      STATE.apiKey  = localStorage.getItem(CONFIG.storageApiKey)  || '';
+      STATE.ttsLang = localStorage.getItem(CONFIG.storageTtsLang) || 'th-TH';
+      if (STATE.apiKey) document.getElementById('apiKeyInput').value = STATE.apiKey;
+      document.getElementById('ttsToggleBtn').textContent = STATE.ttsLang === 'th-TH' ? 'TH' : 'EN';
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) return;
+      STATE.apiKey = val;
+      localStorage.setItem(CONFIG.storageApiKey, val);
+      renderMessage('system', 'API KEY SAVED. GREAT SAGE ONLINE.');
+      setFaceState('SUCCESS');
+      setTimeout(() => setFaceState('IDLE'), CONFIG.successPauseDuration);
+    }
+
+    function toggleTtsLang() {
+      STATE.ttsLang = STATE.ttsLang === 'th-TH' ? 'en-US' : 'th-TH';
+      localStorage.setItem(CONFIG.storageTtsLang, STATE.ttsLang);
+      document.getElementById('ttsToggleBtn').textContent = STATE.ttsLang === 'th-TH' ? 'TH' : 'EN';
+    }
+
+    // ── UI RENDERING ─────────────────────────────────────
+    function renderMessage(role, text) {
+      const log = document.getElementById('log');
+      const div = document.createElement('div');
+      div.className = `msg msg-${role}`;
+      if      (role === 'raphael') div.textContent = `RAPHAEL > ${text}`;
+      else if (role === 'user')    div.textContent = `YOU > ${text}`;
+      else                         div.textContent = `⚡ ${text}`;
+      log.appendChild(div);
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      const log = document.getElementById('log');
+      log.scrollTop = log.scrollHeight;
+    }
   </script>
 
 </body>
