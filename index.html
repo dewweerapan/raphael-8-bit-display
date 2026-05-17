@@ -107,6 +107,83 @@
       margin-top: 10px;
       letter-spacing: 0.15em;
     }
+    #topbar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      width: 100%;
+      max-width: 700px;
+      flex-wrap: wrap;
+    }
+    #apiKeyInput {
+      flex: 1;
+      min-width: 160px;
+      background: #0a0a0a;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.45rem;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      box-shadow: 0 0 8px rgba(0,255,255,0.2);
+    }
+    #apiKeyInput:focus  { box-shadow: 0 0 12px var(--cyan); }
+    #apiKeyInput::placeholder { color: #336; font-size: 0.4rem; }
+    #saveKeyBtn, #ttsToggleBtn {
+      background: #000;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.45rem;
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #saveKeyBtn:hover, #ttsToggleBtn:hover { background: rgba(0,255,255,0.1); }
+    #ttsToggleBtn { min-width: 3rem; text-align: center; }
+    #log {
+      width: 100%;
+      max-width: 700px;
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cyan) #000;
+    }
+    .msg {
+      font-size: 0.45rem;
+      line-height: 1.8;
+      padding: 0.6rem 0.8rem;
+      max-width: 85%;
+      word-break: break-word;
+    }
+    .msg-user    { align-self: flex-end;  border: 1px solid rgba(0,255,255,0.4); color: rgba(0,255,255,0.8); background: rgba(0,255,255,0.03); }
+    .msg-raphael { align-self: flex-start; border: 1px solid var(--cyan); color: var(--green); background: rgba(0,255,65,0.03); box-shadow: 0 0 8px rgba(0,255,65,0.1); }
+    .msg-system  { align-self: center; color: var(--orange); font-size: 0.4rem; opacity: 0.8; }
+    #inputArea {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 700px;
+      border-top: 1px solid rgba(0,255,255,0.2);
+      padding-top: 0.75rem;
+    }
+    #prompt { color: var(--cyan); font-size: 0.7rem; flex-shrink: 0; }
+    #userInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--cyan);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.5rem;
+      caret-color: var(--cyan);
+    }
+    #userInput::placeholder { color: #336; }
   </style>
 </head>
 <body>
