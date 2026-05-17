@@ -382,11 +382,12 @@ Respond in the same language the user writes in — Thai if they write Thai, Eng
         }),
       });
 
-      const data = await res.json();
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
 
       if (!res.ok) {
         STATE.history.pop();
-        throw new Error(data.error?.message || `API ERROR ${res.status}`);
+        throw new Error(data?.error?.message || `API ERROR ${res.status}`);
       }
 
       const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
