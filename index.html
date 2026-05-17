@@ -184,6 +184,28 @@
       caret-color: var(--cyan);
     }
     #userInput::placeholder { color: #336; }
+
+    @keyframes pulse-thinking  { 0%,100% { text-shadow: 0 0 8px var(--yellow); } 50% { text-shadow: 0 0 20px var(--yellow), 0 0 60px var(--orange); } }
+    @keyframes bounce-speaking { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes shake-error     { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+    @keyframes blink-warning   { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
+    @keyframes pulse-sleepy    { 0%,100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+    @keyframes flash-waking    { 0% { color: #fff; text-shadow: 0 0 40px #fff; } 100% { color: var(--cyan); text-shadow: 0 0 8px var(--cyan); } }
+    @keyframes pop-success     { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    .state-idle      { color: var(--cyan);   text-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan); }
+    .state-listening { color: var(--cyan);   text-shadow: 0 0 14px var(--cyan), 0 0 35px var(--cyan); }
+    .state-thinking  { color: var(--yellow); animation: pulse-thinking 1s ease-in-out infinite; }
+    .state-speaking  { color: var(--green);  text-shadow: 0 0 8px var(--green), 0 0 20px var(--green); animation: bounce-speaking 0.4s ease-in-out infinite; }
+    .state-happy     { color: var(--pink);   text-shadow: 0 0 8px var(--pink), 0 0 20px var(--pink);  animation: bounce-speaking 0.3s ease-in-out infinite; }
+    .state-analyzing { color: var(--cyan);   text-shadow: 0 0 8px var(--cyan); }
+    .state-surprised { color: var(--orange); text-shadow: 0 0 8px var(--orange), 0 0 20px var(--orange); }
+    .state-confused  { color: var(--yellow); text-shadow: 0 0 8px var(--yellow); }
+    .state-warning   { color: var(--orange); animation: blink-warning 0.6s step-end infinite; }
+    .state-error     { color: var(--red);    text-shadow: 0 0 8px var(--red), 0 0 20px var(--red); animation: shake-error 0.4s ease-in-out infinite; }
+    .state-sleepy    { color: var(--dim);    animation: pulse-sleepy 3s ease-in-out infinite; }
+    .state-waking    { animation: flash-waking 0.5s ease-out forwards; }
+    .state-success   { color: var(--green);  text-shadow: 0 0 8px var(--green), 0 0 20px var(--green); animation: pop-success 0.4s ease-out; }
   </style>
 </head>
 <body>
