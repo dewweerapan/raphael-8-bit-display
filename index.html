@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAPHAEL — WISDOM KING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --cyan:    #00ffff;
+      --green:   #00ff41;
+      --red:     #ff0000;
+      --orange:  #ff8c00;
+      --pink:    #ff69b4;
+      --yellow:  #ffff00;
+      --dim:     #006666;
+      --bezel:   #1a1a2e;
+      --screen:  #000810;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: var(--cyan);
+      font-family: 'Press Start 2P', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      gap: 1rem;
+      overflow-x: hidden;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div id="topbar">
+    <input id="apiKeyInput" type="password" placeholder="PASTE GEMINI API KEY" autocomplete="off">
+    <button id="saveKeyBtn">SAVE</button>
+    <button id="ttsToggleBtn">TH</button>
+  </div>
+
+  <!-- CRT Bezel -->
+  <div id="bezel">
+    <div id="screen">
+      <div id="face">(・ω・)</div>
+      <div id="stateLabel">[ IDLE ]</div>
+    </div>
+    <div id="bezelFooter">RAPHAEL v1.0 &nbsp; ● ● ●</div>
+  </div>
+
+  <!-- Conversation log -->
+  <div id="log"></div>
+
+  <!-- Terminal input -->
+  <div id="inputArea">
+    <span id="prompt">&gt;</span>
+    <input id="userInput" type="text" placeholder="ENTER QUERY, MASTER RIMURU..." autocomplete="off">
+  </div>
+
+  <script>
+    // JS added in later tasks
+  </script>
+
+</body>
+</html>
