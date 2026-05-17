@@ -405,6 +405,61 @@ Respond in the same language the user writes in — Thai if they write Thai, Eng
       if (/therefore|analysis|calculation|result|conclusion|วิเคราะห์|ผล/.test(t)) return 'ANALYZING';
       return 'SUCCESS';
     }
+
+    // ── TEXT-TO-SPEECH ────────────────────────────────────
+    function getVoice(lang) {
+      const voices = speechSynthesis.getVoices();
+      const code   = lang.split('-')[0];
+      return (
+        voices.find(v => v.lang === lang) ||
+        voices.find(v => v.lang.startsWith(code)) ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        voices[0] ||
+        null
+      );
+    }
+
+    function speak(text, postState = 'SUCCESS') {
+      if (!('speechSynthesis' in window)) {
+        setFaceState(postState);
+        setTimeout(() => setFaceState('IDLE'), CONFIG.successPauseDuration);
+        STATE.isBusy = false;
+        return;
+      }
+      speechSynthesis.cancel();
+
+      const utterance    = new SpeechSynthesisUtterance(text);
+      utterance.lang     = STATE.ttsLang;
+      utterance.rate     = 1.0;
+      utterance.pitch    = 1.1;
+
+      utterance.onstart = () => setFaceState('SPEAKING');
+
+      utterance.onend = () => {
+        setFaceState(postState);
+        setTimeout(() => {
+          if (STATE.currentFace === postState) setFaceState('IDLE');
+        }, CONFIG.successPauseDuration);
+        resetSleepTimer();
+        STATE.isBusy = false;
+      };
+
+      utterance.onerror = () => {
+        setFaceState('ERROR');
+        setTimeout(() => setFaceState('IDLE'), 2000);
+        STATE.isBusy = false;
+      };
+
+      const doSpeak = () => {
+        const voice = getVoice(STATE.ttsLang);
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+      };
+
+      speechSynthesis.getVoices().length === 0
+        ? speechSynthesis.addEventListener('voiceschanged', doSpeak, { once: true })
+        : doSpeak();
+    }
   </script>
 
 </body>
