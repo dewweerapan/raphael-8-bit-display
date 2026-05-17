@@ -460,6 +460,67 @@ Respond in the same language the user writes in — Thai if they write Thai, Eng
         ? speechSynthesis.addEventListener('voiceschanged', doSpeak, { once: true })
         : doSpeak();
     }
+
+    // ── ORCHESTRATION ─────────────────────────────────────
+    async function sendMessage() {
+      const input = document.getElementById('userInput');
+      const text  = input.value.trim();
+      if (!text || STATE.isBusy) return;
+
+      input.value  = '';
+      STATE.isBusy = true;
+
+      renderMessage('user', text);
+      setFaceState('THINKING');
+
+      STATE.deepThinkTimerId = setTimeout(() => {
+        if (STATE.currentFace === 'THINKING') setFaceState('DEEP_THINKING');
+      }, CONFIG.deepThinkDelay);
+
+      try {
+        const responseText = await callGemini(text);
+        clearTimeout(STATE.deepThinkTimerId);
+        if (!responseText) return;
+
+        renderMessage('raphael', responseText);
+        speak(responseText, detectMood(responseText));
+
+      } catch (err) {
+        clearTimeout(STATE.deepThinkTimerId);
+        setFaceState('ERROR');
+        renderMessage('system', `ERROR: ${err.message}`);
+        setTimeout(() => setFaceState('IDLE'), 3000);
+        STATE.isBusy = false;
+      }
+    }
+
+    // ── INIT ──────────────────────────────────────────────
+    function initApp() {
+      loadSettings();
+      setFaceState('IDLE');
+      startBlinkLoop();
+      startSleepTimer();
+
+      document.getElementById('saveKeyBtn').addEventListener('click', saveApiKey);
+      document.getElementById('ttsToggleBtn').addEventListener('click', toggleTtsLang);
+
+      const input = document.getElementById('userInput');
+      input.addEventListener('keydown', e => {
+        resetSleepTimer();
+        if (e.key === 'Enter') sendMessage();
+      });
+      input.addEventListener('input', () => {
+        if (!STATE.isBusy && STATE.currentFace === 'IDLE') setFaceState('LISTENING');
+      });
+      input.addEventListener('blur', () => {
+        if (STATE.currentFace === 'LISTENING') setFaceState('IDLE');
+      });
+
+      input.focus();
+      renderMessage('system', 'GREAT SAGE ONLINE. AWAITING QUERY, MASTER RIMURU.');
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
   </script>
 
 </body>
