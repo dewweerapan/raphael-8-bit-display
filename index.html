@@ -480,7 +480,7 @@ Respond in the same language the user writes in — Thai if they write Thai, Eng
       try {
         const responseText = await callGemini(text);
         clearTimeout(STATE.deepThinkTimerId);
-        if (!responseText) return;
+        if (!responseText) { STATE.isBusy = false; return; }
 
         renderMessage('raphael', responseText);
         speak(responseText, detectMood(responseText));
